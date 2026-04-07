@@ -1,0 +1,413 @@
+import React, { useState } from 'react';
+import { 
+  PawPrint, Calendar, MapPin, User, Clock, 
+  Activity, Utensils, Droplet, Pill, Sparkles, 
+  Smile, ClipboardList, CheckCircle2, Bone,
+  Thermometer, AlignLeft, Brush, ShowerHead
+} from 'lucide-react';
+
+const App = () => {
+  // 定义品牌颜色
+  const colors = {
+    lightGreen: '#C5D89D',
+    midGreen: '#9CAB84',
+    cream: '#F6F0D7',
+    darkGreen: '#89986D'
+  };
+
+  // 表单状态管理
+  const [formData, setFormData] = useState({
+    // 管家与基本信息
+    nannyName: '',
+    serviceDate: new Date().toISOString().split('T')[0],
+    serviceAddress: '',
+    // 宠物信息
+    petName: '',
+    petBreed: '',
+    petAge: '',
+    petWeight: '',
+    // 饮食情况
+    breakfastDesc: '',
+    breakfastWeight: '',
+    lunchDesc: '',
+    lunchWeight: '',
+    dinnerDesc: '',
+    dinnerWeight: '',
+    supplements: '',
+    waterIntake: 'normal', // normal, less, more
+    // 日常护理
+    careTasks: {
+      brushing: false,
+      teethBrushing: false,
+      eyeCleaning: false,
+      earCleaning: false,
+      pawCleaning: false
+    },
+    // 粪便分析
+    stoolStatus: '', // 1-dry, 2-perfect, 3-soft, 4-liquid
+    // 陪伴互动
+    playTime: '',
+    playActivities: '',
+    // 环境清洁
+    cleaningTasks: {
+      toyOrganized: false,
+      bowlCleaned: false,
+      environmentSwept: false,
+      litterChanged: false,
+      beddingArranged: false
+    },
+    // 备注
+    notes: ''
+  });
+
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  // 处理输入变化
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  // 处理复选框变化
+  const handleCheckboxChange = (category, field) => {
+    setFormData(prev => ({
+      ...prev,
+      [category]: {
+        ...prev[category],
+        [field]: !prev[category][field]
+      }
+    }));
+  };
+
+  // 提交表单
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setIsSubmitted(true);
+    setTimeout(() => setIsSubmitted(false), 3000);
+    // 在实际应用中，这里会添加API调用来保存数据
+    console.log("日志已保存:", formData);
+  };
+
+  // 通用输入框组件
+  const InputField = ({ label, icon: Icon, ...props }) => (
+    <div className="flex flex-col space-y-1">
+      <label className="text-sm font-semibold flex items-center space-x-1" style={{ color: colors.darkGreen }}>
+        {Icon && <Icon size={16} />}
+        <span>{label}</span>
+      </label>
+      <input 
+        className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 transition-all bg-white"
+        style={{ borderColor: colors.lightGreen, focusRing: colors.midGreen }}
+        {...props}
+      />
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen p-4 md:p-8 font-sans transition-colors duration-300" style={{ backgroundColor: colors.cream }}>
+      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-opacity-50" style={{ borderColor: colors.lightGreen }}>
+        
+        {/* Header 头部 */}
+        <div className="p-6 md:p-8 text-white relative overflow-hidden" style={{ backgroundColor: colors.darkGreen }}>
+          <div className="absolute top-0 right-0 opacity-10 transform translate-x-4 -translate-y-4">
+            <PawPrint size={150} />
+          </div>
+          <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center">
+            <div>
+              <h1 className="text-3xl font-bold flex items-center space-x-3 mb-2">
+                <PawPrint className="text-[#F6F0D7]" />
+                <span>伴爪 BondPaw</span>
+              </h1>
+              <p className="text-[#F6F0D7] opacity-90 text-lg tracking-wide">全职宠物管家 · 每日护理日志</p>
+            </div>
+            <div className="mt-4 md:mt-0 bg-white bg-opacity-20 backdrop-blur-sm px-4 py-2 rounded-xl border border-white border-opacity-30">
+              <div className="flex items-center space-x-2">
+                <Calendar size={18} />
+                <input 
+                  type="date" 
+                  name="serviceDate"
+                  value={formData.serviceDate}
+                  onChange={handleInputChange}
+                  className="bg-transparent border-none text-white focus:outline-none font-medium [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-8">
+          
+          {/* Section 1: 基础信息 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* 管家信息 */}
+            <div className="p-5 rounded-2xl border" style={{ backgroundColor: '#FAFAF8', borderColor: colors.lightGreen }}>
+              <h2 className="text-xl font-bold mb-4 flex items-center border-b pb-2" style={{ color: colors.darkGreen, borderColor: colors.lightGreen }}>
+                <User className="mr-2" size={20} /> 管家与服务信息
+              </h2>
+              <div className="space-y-4">
+                <InputField label="宠托师姓名" name="nannyName" icon={ClipboardList} placeholder="输入您的姓名" value={formData.nannyName} onChange={handleInputChange} />
+                <InputField label="服务地址" name="serviceAddress" icon={MapPin} placeholder="如：朝阳区XX小区" value={formData.serviceAddress} onChange={handleInputChange} />
+              </div>
+            </div>
+
+            {/* 宠物信息 */}
+            <div className="p-5 rounded-2xl border" style={{ backgroundColor: '#FAFAF8', borderColor: colors.lightGreen }}>
+              <h2 className="text-xl font-bold mb-4 flex items-center border-b pb-2" style={{ color: colors.darkGreen, borderColor: colors.lightGreen }}>
+                <PawPrint className="mr-2" size={20} /> 宠物档案
+              </h2>
+              <div className="grid grid-cols-2 gap-4">
+                <InputField label="宠物昵称" name="petName" placeholder="如：团子" value={formData.petName} onChange={handleInputChange} />
+                <InputField label="品种" name="petBreed" placeholder="如：金毛" value={formData.petBreed} onChange={handleInputChange} />
+                <InputField label="年龄" name="petAge" placeholder="如：3岁" value={formData.petAge} onChange={handleInputChange} />
+                <InputField label="体重 (kg)" name="petWeight" type="number" step="0.1" placeholder="如：15.5" value={formData.petWeight} onChange={handleInputChange} />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: 饮食与营养 */}
+          <div className="p-6 rounded-2xl border" style={{ borderColor: colors.midGreen }}>
+            <h2 className="text-xl font-bold mb-5 flex items-center" style={{ color: colors.darkGreen }}>
+              <Utensils className="mr-2" size={24} /> 饮食与营养管理
+            </h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              {['breakfast', 'lunch', 'dinner'].map((meal, index) => {
+                const mealNames = ['早餐', '午餐', '晚餐'];
+                const mealIcons = ['🌅', '☀️', '🌙'];
+                return (
+                  <div key={meal} className="p-4 rounded-xl border bg-white" style={{ borderColor: colors.lightGreen }}>
+                    <h3 className="font-bold mb-3 flex items-center" style={{ color: colors.darkGreen }}>
+                      <span className="mr-2">{mealIcons[index]}</span> {mealNames[index]}配餐
+                    </h3>
+                    <div className="space-y-3">
+                      <input 
+                        type="text"
+                        name={`${meal}Desc`}
+                        placeholder="主食/自制餐成分"
+                        value={formData[`${meal}Desc`]}
+                        onChange={handleInputChange}
+                        className="w-full text-sm px-3 py-2 border rounded-md focus:outline-none"
+                        style={{ borderColor: colors.lightGreen }}
+                      />
+                      <div className="flex items-center">
+                        <input 
+                          type="number"
+                          name={`${meal}Weight`}
+                          placeholder="实喂克重"
+                          value={formData[`${meal}Weight`]}
+                          onChange={handleInputChange}
+                          className="w-full text-sm px-3 py-2 border rounded-md focus:outline-none rounded-r-none border-r-0"
+                          style={{ borderColor: colors.lightGreen }}
+                        />
+                        <span className="px-3 py-2 border rounded-md rounded-l-none text-sm bg-gray-50 text-gray-500" style={{ borderColor: colors.lightGreen }}>g</span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="text-sm font-semibold flex items-center space-x-1 mb-2" style={{ color: colors.darkGreen }}>
+                  <Pill size={16} /> <span>营养剂 / 药物情况</span>
+                </label>
+                <textarea 
+                  name="supplements"
+                  placeholder="如：鱼油1颗、益生菌1包，已拌入午餐"
+                  value={formData.supplements}
+                  onChange={handleInputChange}
+                  className="w-full p-3 border rounded-xl h-20 resize-none focus:outline-none"
+                  style={{ borderColor: colors.lightGreen }}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-semibold flex items-center space-x-1 mb-2" style={{ color: colors.darkGreen }}>
+                  <Droplet size={16} /> <span>今日饮水评估</span>
+                </label>
+                <div className="flex space-x-3">
+                  {[
+                    { id: 'less', label: '偏少', icon: '💧' },
+                    { id: 'normal', label: '正常达标', icon: '🌊' },
+                    { id: 'more', label: '较多', icon: '💦' }
+                  ].map(status => (
+                    <button
+                      type="button"
+                      key={status.id}
+                      onClick={() => setFormData(prev => ({ ...prev, waterIntake: status.id }))}
+                      className={`flex-1 py-3 rounded-xl border flex flex-col items-center justify-center transition-all ${formData.waterIntake === status.id ? 'shadow-md scale-[1.02]' : 'opacity-70'}`}
+                      style={{ 
+                        backgroundColor: formData.waterIntake === status.id ? colors.midGreen : 'white',
+                        color: formData.waterIntake === status.id ? 'white' : colors.darkGreen,
+                        borderColor: colors.lightGreen
+                      }}
+                    >
+                      <span className="text-xl mb-1">{status.icon}</span>
+                      <span className="text-sm font-medium">{status.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: 护理与健康 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* 日常护理 */}
+            <div className="p-6 rounded-2xl border" style={{ backgroundColor: '#FAFAF8', borderColor: colors.lightGreen }}>
+              <h2 className="text-xl font-bold mb-4 flex items-center" style={{ color: colors.darkGreen }}>
+                <Brush className="mr-2" size={20} /> 日常护理项目
+              </h2>
+              <div className="space-y-3">
+                {[
+                  { id: 'brushing', label: '全身梳毛去浮毛' },
+                  { id: 'teethBrushing', label: '深度刷牙/口腔清洁' },
+                  { id: 'eyeCleaning', label: '眼部擦拭/去泪痕' },
+                  { id: 'earCleaning', label: '耳道检查与清理' },
+                  { id: 'pawCleaning', label: '爪部清洁/涂抹护足霜' }
+                ].map(task => (
+                  <label key={task.id} className="flex items-center cursor-pointer group p-2 hover:bg-white rounded-lg transition-colors">
+                    <div className="relative flex items-center justify-center w-6 h-6 mr-3">
+                      <input 
+                        type="checkbox"
+                        checked={formData.careTasks[task.id]}
+                        onChange={() => handleCheckboxChange('careTasks', task.id)}
+                        className="peer appearance-none w-6 h-6 border-2 rounded-md transition-all checked:border-transparent cursor-pointer"
+                        style={{ borderColor: colors.midGreen, backgroundColor: formData.careTasks[task.id] ? colors.midGreen : 'transparent' }}
+                      />
+                      <CheckCircle2 size={16} className={`absolute text-white pointer-events-none transition-opacity ${formData.careTasks[task.id] ? 'opacity-100' : 'opacity-0'}`} />
+                    </div>
+                    <span className="text-gray-700 font-medium group-hover:text-gray-900">{task.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* 粪便分析 */}
+            <div className="p-6 rounded-2xl border bg-white" style={{ borderColor: colors.lightGreen }}>
+              <h2 className="text-xl font-bold mb-4 flex items-center" style={{ color: colors.darkGreen }}>
+                <Thermometer className="mr-2" size={20} /> 粪便专业分析 (布里斯托标准)
+              </h2>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { id: '1', label: '干燥/颗粒 (便秘)', color: '#D97777', icon: '🪨' },
+                  { id: '2', label: '完美成型 (健康)', color: '#89986D', icon: '🪵' },
+                  { id: '3', label: '偏软/可捏塑', color: '#D4A373', icon: '🍦' },
+                  { id: '4', label: '稀便/水状 (异常)', color: '#C96A52', icon: '💧' }
+                ].map(stool => (
+                  <button
+                    type="button"
+                    key={stool.id}
+                    onClick={() => setFormData(prev => ({ ...prev, stoolStatus: stool.id }))}
+                    className={`p-3 rounded-xl border flex items-center space-x-2 transition-all ${formData.stoolStatus === stool.id ? 'ring-2 shadow-sm' : 'hover:bg-gray-50'}`}
+                    style={{ 
+                      borderColor: formData.stoolStatus === stool.id ? stool.color : colors.lightGreen,
+                      backgroundColor: formData.stoolStatus === stool.id ? `${stool.color}15` : 'white'
+                    }}
+                  >
+                    <span className="text-2xl">{stool.icon}</span>
+                    <span className="text-sm font-semibold text-left" style={{ color: formData.stoolStatus === stool.id ? stool.color : '#4B5563' }}>
+                      {stool.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-gray-400 mt-4 italic">*如发现异常（带血、含虫体等），请立刻在底部备注中详细说明并拍照。</p>
+            </div>
+          </div>
+
+          {/* Section 4 & 5: 互动与环境 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-6 rounded-2xl border" style={{ backgroundColor: '#FAFAF8', borderColor: colors.lightGreen }}>
+              <h2 className="text-xl font-bold mb-4 flex items-center" style={{ color: colors.darkGreen }}>
+                <Bone className="mr-2" size={20} /> 陪伴与互动
+              </h2>
+              <div className="space-y-4">
+                <InputField label="陪玩/遛狗总时长 (分钟)" name="playTime" type="number" placeholder="例如：60" value={formData.playTime} onChange={handleInputChange} />
+                <div>
+                  <label className="text-sm font-semibold mb-1 block" style={{ color: colors.darkGreen }}>活动内容说明</label>
+                  <textarea 
+                    name="playActivities"
+                    placeholder="如：使用逗猫棒互动、楼下草坪散步、嗅闻游戏等..."
+                    value={formData.playActivities}
+                    onChange={handleInputChange}
+                    className="w-full p-3 border rounded-xl h-24 resize-none focus:outline-none"
+                    style={{ borderColor: colors.lightGreen }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 rounded-2xl border bg-white" style={{ borderColor: colors.lightGreen }}>
+              <h2 className="text-xl font-bold mb-4 flex items-center" style={{ color: colors.darkGreen }}>
+                <Sparkles className="mr-2" size={20} /> 环境与卫生清洁
+              </h2>
+              <div className="space-y-3">
+                {[
+                  { id: 'toyOrganized', label: '宠物玩具清洗与整理' },
+                  { id: 'bowlCleaned', label: '食盆、水碗深度清洗消毒' },
+                  { id: 'environmentSwept', label: '活动区域吸尘/拖地' },
+                  { id: 'litterChanged', label: '清理猫砂盆/更换尿垫' },
+                  { id: 'beddingArranged', label: '宠物床铺整理/除毛' }
+                ].map(task => (
+                  <label key={task.id} className="flex items-center cursor-pointer group p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <div className="relative flex items-center justify-center w-6 h-6 mr-3">
+                      <input 
+                        type="checkbox"
+                        checked={formData.cleaningTasks[task.id]}
+                        onChange={() => handleCheckboxChange('cleaningTasks', task.id)}
+                        className="peer appearance-none w-6 h-6 border-2 rounded-md transition-all checked:border-transparent cursor-pointer"
+                        style={{ borderColor: colors.midGreen, backgroundColor: formData.cleaningTasks[task.id] ? colors.midGreen : 'transparent' }}
+                      />
+                      <CheckCircle2 size={16} className={`absolute text-white pointer-events-none transition-opacity ${formData.cleaningTasks[task.id] ? 'opacity-100' : 'opacity-0'}`} />
+                    </div>
+                    <span className="text-gray-700 font-medium group-hover:text-gray-900">{task.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Section 6: 备注 */}
+          <div className="p-6 rounded-2xl border bg-white" style={{ borderColor: colors.midGreen }}>
+            <h2 className="text-xl font-bold mb-4 flex items-center" style={{ color: colors.darkGreen }}>
+              <AlignLeft className="mr-2" size={20} /> 管家综合观察备注
+            </h2>
+            <textarea 
+              name="notes"
+              placeholder="请记录宠物的异常表现、情绪状态、物资短缺情况或需要给主人的温馨提示..."
+              value={formData.notes}
+              onChange={handleInputChange}
+              className="w-full p-4 border rounded-xl h-32 resize-none focus:outline-none focus:ring-2"
+              style={{ borderColor: colors.lightGreen, backgroundColor: '#FAFAF8', focusRing: colors.midGreen }}
+            />
+          </div>
+
+          {/* 提交区域 */}
+          <div className="pt-4 border-t flex justify-end items-center" style={{ borderColor: colors.lightGreen }}>
+            {isSubmitted && (
+              <span className="mr-4 font-semibold flex items-center" style={{ color: colors.darkGreen }}>
+                <CheckCircle2 className="mr-1" size={20} /> 日志已成功保存并同步！
+              </span>
+            )}
+            <button 
+              type="submit" 
+              className="px-8 py-4 rounded-xl text-white font-bold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all flex items-center"
+              style={{ backgroundColor: colors.darkGreen }}
+            >
+              <ClipboardList className="mr-2" size={22} />
+              生成并提交今日日志
+            </button>
+          </div>
+
+        </form>
+      </div>
+      
+      <div className="text-center mt-6 text-sm font-medium" style={{ color: colors.darkGreen }}>
+        © 2026 伴爪 BondPaw 宠物服务管家系统 v1.0
+      </div>
+    </div>
+  );
+};
+
+export default App;
